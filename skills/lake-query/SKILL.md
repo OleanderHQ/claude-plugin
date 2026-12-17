@@ -15,7 +15,8 @@ Pick the tool by whether the query changes data — not by how big it is.
 
 | Tool | Use for |
 | --- | --- |
-| `query_run` | Reads. Rows come back on the call. |
+| `query_run` | SQL reads. Rows come back on the call. |
+| `query_script_run` | Polars scripts. Rows come back on the call. |
 | `query_submit` | Anything that changes data, and reads too large to return interactively. |
 | `spark_sql_submit` | Spark jobs needing a durable job name or explicit machine types. |
 
@@ -160,11 +161,12 @@ event_time >= TIMESTAMP '2026-03-25 00:00:00' AND event_time < TIMESTAMP '2026-0
 
 ## Polars scripts
 
-Pass `script` instead of `sql` to run a Polars DataFrame script that
-assigns `result`, listing the tables it reads in `tables` (as
-`"alias=namespace.table"` or `{alias, table}`). This forces the polars
-engine. `sql` and `script` are mutually exclusive; exactly one is
-required.
+Use `query_script_run` to run a Polars DataFrame script that assigns
+`result` and get its rows back. List the tables it reads in `tables` (as
+`"alias=namespace.table"` or `{alias, table}`). A script is Python with
+your access to the lake, so it can write as well as read, and
+`query_run` doesn't take one. To save `result` to a table, pass the
+script to `query_submit` with a `destination`.
 
 For running Polars from the CLI instead, see the `polars-submit` skill.
 
