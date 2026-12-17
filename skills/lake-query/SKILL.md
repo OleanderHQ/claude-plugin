@@ -72,10 +72,10 @@ own target carries its own semantics.
 
 - **Agent-chosen temporary table** — the user's request to run the query
   is enough. Generate a clearly temporary, unique name in a writable
-  namespace, use `overwrite`, and set `confirm: true` without asking.
+  namespace, use `overwrite`, set `confirm: true`, and tell the user which
+  table was written.
 - **A destination the user named, a table that already holds data, or
-  any in-place modification** — confirm the effect first. Never silently
-  replace or delete persistent data.
+  any in-place modification** — confirm the effect with the user first.
 
 ### Polling a submitted write
 
@@ -108,7 +108,7 @@ up front.
 
 Set `explain: true` on either tool to get the engine, the estimated input
 size, and whether the plan allows the run — without running anything or
-spending compute. Do this before a query you expect to be large.
+spending compute. It helps when a query may be large.
 
 `explain` replaces manual pre-sizing for routing. Use
 `catalogs_tables_metadata_get` when you need the schema or partition
@@ -135,8 +135,8 @@ cap — raise it on the client if long queries are being cut off.
 
 ## Schema checks
 
-Do not guess column names. Before querying a table for the first time in
-a session, run `DESCRIBE <catalog>.<namespace>.<table>` (or a `LIMIT 0`
+When a table's columns are not known yet, look them up rather than
+guessing: run `DESCRIBE <catalog>.<namespace>.<table>` (or a `LIMIT 0`
 select) via `query_run`, then write the real query. Prefer
 `catalogs_tables_metadata_get` when you also need the partition spec.
 
