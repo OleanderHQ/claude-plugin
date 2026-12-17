@@ -64,8 +64,8 @@ Related tools after submit:
 - `jobs_cost_get` — run cost breakdown
 - `jobs_lineage_get` — datasets read and written
 
-Always gather cost and lineage for completed runs before presenting final
-output to the user.
+Cost and lineage are available once a run completes. Fetch them when the user
+asks for them.
 
 ### Abort a run
 

@@ -1,7 +1,7 @@
 {
   "name": "oleander",
-  "description": "The all-in-one data stack for agents. Your data jobs deserve to run on the right tool. Whether you're bringing existing infra, or exploring our open source deployments, oleander empowers your entire data stack to work together as a team.",
-  "version": "0.1.0",
+  "description": "Query and manage your oleander data lake from Claude. Reads catalogs, query results, runs, lineage, costs and audit logs. Can also change and delete data and tables, upload and import data, send results to Slack, email and webhooks, publish and delete notebooks, and start or schedule compute billed to your oleander account.",
+  "version": "0.2.0",
   "author": {
     "name": "oleander",
     "email": "dev@oleander.dev"

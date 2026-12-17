@@ -15,7 +15,8 @@ Pick the tool by whether the query changes data — not by how big it is.
 
 | Tool | Use for |
 | --- | --- |
-| `query_run` | Reads. Rows come back on the call. |
+| `query_run` | SQL reads. Rows come back on the call. |
+| `query_script_run` | Polars scripts. Rows come back on the call. |
 | `query_submit` | Anything that changes data, and reads too large to return interactively. |
 | `spark_sql_submit` | Spark jobs needing a durable job name or explicit machine types. |
 
@@ -72,10 +73,10 @@ own target carries its own semantics.
 
 - **Agent-chosen temporary table** — the user's request to run the query
   is enough. Generate a clearly temporary, unique name in a writable
-  namespace, use `overwrite`, and set `confirm: true` without asking.
+  namespace, use `overwrite`, set `confirm: true`, and tell the user which
+  table was written.
 - **A destination the user named, a table that already holds data, or
-  any in-place modification** — confirm the effect first. Never silently
-  replace or delete persistent data.
+  any in-place modification** — confirm the effect with the user first.
 
 ### Polling a submitted write
 
@@ -108,7 +109,7 @@ up front.
 
 Set `explain: true` on either tool to get the engine, the estimated input
 size, and whether the plan allows the run — without running anything or
-spending compute. Do this before a query you expect to be large.
+spending compute. It helps when a query may be large.
 
 `explain` replaces manual pre-sizing for routing. Use
 `catalogs_tables_metadata_get` when you need the schema or partition
@@ -135,8 +136,8 @@ cap — raise it on the client if long queries are being cut off.
 
 ## Schema checks
 
-Do not guess column names. Before querying a table for the first time in
-a session, run `DESCRIBE <catalog>.<namespace>.<table>` (or a `LIMIT 0`
+When a table's columns are not known yet, look them up rather than
+guessing: run `DESCRIBE <catalog>.<namespace>.<table>` (or a `LIMIT 0`
 select) via `query_run`, then write the real query. Prefer
 `catalogs_tables_metadata_get` when you also need the partition spec.
 
@@ -160,11 +161,12 @@ event_time >= TIMESTAMP '2026-03-25 00:00:00' AND event_time < TIMESTAMP '2026-0
 
 ## Polars scripts
 
-Pass `script` instead of `sql` to run a Polars DataFrame script that
-assigns `result`, listing the tables it reads in `tables` (as
-`"alias=namespace.table"` or `{alias, table}`). This forces the polars
-engine. `sql` and `script` are mutually exclusive; exactly one is
-required.
+Use `query_script_run` to run a Polars DataFrame script that assigns
+`result` and get its rows back. List the tables it reads in `tables` (as
+`"alias=namespace.table"` or `{alias, table}`). A script is Python with
+your access to the lake, so it can write as well as read, and
+`query_run` doesn't take one. To save `result` to a table, pass the
+script to `query_submit` with a `destination`.
 
 For running Polars from the CLI instead, see the `polars-submit` skill.
 
