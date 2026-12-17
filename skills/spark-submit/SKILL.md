@@ -80,8 +80,7 @@ Upload a script and submit it from the terminal:
 ```bash
 oleander spark jobs submit my_job.py \
   --namespace my_namespace \
-  --name my-job-name \
-  --wait
+  --name my-job-name
 ```
 
 With arguments passed to the script:
@@ -90,11 +89,21 @@ With arguments passed to the script:
 oleander spark jobs submit my_job.py \
   --namespace my_namespace \
   --name my-job-name \
-  --wait \
   --args "--input-table oleander.default.sf_311 --output-catalog oleander.results"
 ```
 
-`--wait` blocks until the run reaches a terminal state (`COMPLETE`, `FAIL`, or `ABORT`).
+The CLI waits for the run to reach a terminal state (`COMPLETE`, `FAIL`, or
+`ABORT`) and exits 1 if it fails, is aborted, or outlives `--timeout` (default
+3600s). Pass `--no-wait` to return right after submit, and `-o json` for
+machine-readable output.
+
+Follow up on a run from the CLI:
+
+```bash
+oleander runs get <run-id> --wait --logs   # wait and show recent logs
+oleander runs logs <run-id> --level error  # log lines only
+oleander runs abort <run-id>               # stop an active run
+```
 
 With explicit driver and executor sizing:
 
@@ -104,8 +113,7 @@ oleander spark jobs submit my_job.py \
   --name my-job-name \
   --driverMachineType spark.8.c \
   --executorMachineType spark.8.c \
-  --executorNumbers 4 \
-  --wait
+  --executorNumbers 4
 ```
 
 ## TypeScript SDK submission
