@@ -190,7 +190,10 @@ when the user asked for specific driver and executor machine types.
 
 **Not supported in Spark SQL:**
 - `QUALIFY` — rewrite as subquery with `WHERE`
-- `EXCLUDE` in `SELECT` — list columns explicitly
-- `TRY_CAST` — use `CAST` with `TRY` separately
+- `EXCLUDE` in `SELECT` — use `SELECT * EXCEPT (col)`
+- `TRY(...)` — use `TRY_CAST` or `TRY_DIVIDE`
 - `strftime` — use `DATE_FORMAT(col, 'yyyy-MM-dd')`
-- `STRING_AGG` — use `COLLECT_LIST` or `GROUP_CONCAT`
+- `GROUP_CONCAT` — use `STRING_AGG(col, ',')`
+
+A bad `CAST` or a division by zero fails the query. Use `TRY_CAST` or
+`TRY_DIVIDE` to get NULL instead.
